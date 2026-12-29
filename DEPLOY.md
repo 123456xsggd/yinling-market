@@ -1,6 +1,17 @@
 # 银龄集市 · 部署到 GitHub Pages
 
+> **已部署上线（2026-12-29）**：仓库 `https://github.com/123456xsggd/yinling-market` 已创建并推送 `main` 分支，Pages 构建状态 `built`，线上地址 `https://123456xsggd.github.io/yinling-market/` 已验证可访问（HTTP 200）。二维码指向该地址，扫码即可打开「银龄集市」。
+
 本项目为纯静态文件，无需构建，可直接部署。二维码已指向 `https://123456xsggd.github.io/yinling-market/`。
+
+## 后续更新代码
+
+```bash
+cd 路径/到/yinling-market
+git add . && git commit -m "更新" && git push
+```
+
+推送后 Pages 自动重新构建（通常 1–2 分钟）。
 
 ## 一、前提条件
 
