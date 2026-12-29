@@ -20,33 +20,12 @@ const ICONS = {
   shield: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg>`
 };
 
-/* ---------- 商品插画（内联 SVG，避免外部图片失效） ---------- */
+/* ---------- 商品真实照片（统一裁剪为 600×600 正方形，保证显示大小一致） ---------- */
 const ART = {
-  thermos: `<svg viewBox="0 0 100 100" aria-hidden="true">
-    <rect x="34" y="18" width="32" height="10" rx="3" fill="#7A5C3E"/>
-    <rect x="30" y="27" width="40" height="8" rx="3" fill="#D48E22"/>
-    <rect x="31" y="35" width="38" height="52" rx="9" fill="#E8A838" stroke="#4A3420" stroke-width="3"/>
-    <rect x="38" y="44" width="24" height="20" rx="4" fill="#FFFDF8" stroke="#4A3420" stroke-width="2"/>
-    <path d="M44 54h12M50 48v12" stroke="#D48E22" stroke-width="2.5" stroke-linecap="round"/>
-    <path d="M31 78h38" stroke="#D48E22" stroke-width="3"/>
-  </svg>`,
-  slippers: `<svg viewBox="0 0 100 100" aria-hidden="true">
-    <path d="M18 62c0-9 8-14 16-12l14 5c4 2 6 6 6 11v6H18v-10z" fill="#E8A838" stroke="#4A3420" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M18 62c6-4 14-4 22 0" fill="none" stroke="#7A5C3E" stroke-width="3"/>
-    <path d="M46 48c0-9 8-14 16-12l14 5c4 2 6 6 6 11v6H46v-10z" fill="#D48E22" stroke="#4A3420" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M46 48c6-4 14-4 22 0" fill="none" stroke="#4A3420" stroke-width="3"/>
-  </svg>`,
-  glasses: `<svg viewBox="0 0 100 100" aria-hidden="true">
-    <circle cx="30" cy="55" r="16" fill="#FFFDF8" stroke="#4A3420" stroke-width="3.5"/>
-    <circle cx="70" cy="55" r="16" fill="#FFFDF8" stroke="#4A3420" stroke-width="3.5"/>
-    <path d="M46 52c2-4 6-4 8 0" fill="none" stroke="#4A3420" stroke-width="3.5"/>
-    <path d="M14 52l-6-4M86 52l6-4" fill="none" stroke="#7A5C3E" stroke-width="3.5" stroke-linecap="round"/>
-  </svg>`,
-  bag: `<svg viewBox="0 0 100 100" aria-hidden="true">
-    <path d="M24 34h52l-5 50H29l-5-50z" fill="#E8A838" stroke="#4A3420" stroke-width="3.5" stroke-linejoin="round"/>
-    <path d="M38 34V26a12 12 0 0 1 24 0v8" fill="none" stroke="#4A3420" stroke-width="3.5" stroke-linecap="round"/>
-    <path d="M36 56h28" stroke="#FFFDF8" stroke-width="4" stroke-linecap="round"/>
-  </svg>`
+  thermos: `<img class="product-photo" src="assets/products/thermos.jpg" alt="保温杯" />`,
+  slippers: `<img class="product-photo" src="assets/products/slippers.jpg" alt="棉布拖鞋" />`,
+  glasses: `<img class="product-photo" src="assets/products/glasses.jpg" alt="老花镜" />`,
+  bag: `<img class="product-photo" src="assets/products/bag.jpg" alt="便携购物袋" />`
 };
 
 /* ---------- 状态常量 ---------- */
