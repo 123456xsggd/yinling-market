@@ -54,7 +54,7 @@
         phone: DEMO_PHONE,
         name: '陈奶奶',
         role: '社区用户',
-        level: '银龄之星',
+        level: '社区用户',
         salt,
         pwdHash: hashPwd('123456', salt),
         isDemo: true,
@@ -74,7 +74,9 @@
       } catch (e) { state = base; }
       state.user.name = acc.name || '社区用户';
       state.user.role = acc.role || '社区用户';
-      state.user.level = acc.level || '社区用户';
+      // 兼容旧版本会员等级文案，改为用户身份（不设会员等级）
+      const lv = acc.level || '社区用户';
+      state.user.level = lv === '银龄之星' ? '社区用户' : (lv === '新会员' ? '新用户' : lv);
     } else {
       state = base;
     }
@@ -687,12 +689,12 @@
     const fresh = createInitialState();
     fresh.user.name = name;
     fresh.user.role = '社区用户';
-    fresh.user.level = '新会员';
+    fresh.user.level = '新用户';
     const acc = {
       phone,
       name,
       role: '社区用户',
-      level: '新会员',
+      level: '新用户',
       salt,
       pwdHash: hashPwd(pwd, salt),
       data: fresh

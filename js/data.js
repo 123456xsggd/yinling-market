@@ -82,7 +82,7 @@ function createInitialState() {
     user: {
       name: '陈奶奶',
       role: '社区用户',
-      level: '银龄之星',
+      level: '社区用户',
       avatar: 'avatar'
     },
     // 商品列表：保温杯为核心演示商品；老花镜 30 积分用于演示「积分不足」
