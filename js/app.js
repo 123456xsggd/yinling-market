@@ -9,6 +9,7 @@
   /* ---------- 本地账号存储（localStorage，手机号注册/登录） ---------- */
   const ACCOUNTS_KEY = 'yinling_market_accounts_v1';
   const SESSION_KEY = 'yinling_market_session_v1';
+  const UPLOADS_KEY = 'yinling_market_uploads_v1'; // 所有用户共享的上传商品池（本地演示）
   const DEMO_PHONE = '13800138000';
 
   function esc(s) {
@@ -45,6 +46,33 @@
 
   function writeSession(phone) {
     try { if (phone) localStorage.setItem(SESSION_KEY, phone); else localStorage.removeItem(SESSION_KEY); } catch (e) {}
+  }
+
+  function readUploads() {
+    try {
+      const raw = localStorage.getItem(UPLOADS_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+
+  function writeUploads(list) {
+    try { localStorage.setItem(UPLOADS_KEY, JSON.stringify(list)); } catch (e) {}
+  }
+
+  // 全部商品 = 社区预置商品 + 所有用户上传的商品
+  function getAllProducts() {
+    return state.products.concat(readUploads());
+  }
+
+  function findProduct(id) {
+    return getAllProducts().find(p => p.id === id);
+  }
+
+  // 商品图片：上传商品用 dataURL 图片，预置商品用内置插画
+  function productArt(p) {
+    if (p && p.img) return `<img class="product-photo" src="${p.img}" alt="${esc(p.name)}" />`;
+    return ART[p && p.art] || ART.bag;
   }
 
   function ensureDemoAccount(accounts) {
@@ -106,6 +134,7 @@
     filter: '全部',
     modalSlot: CONFIG.appointmentSlots[0],
     modalProductId: null,
+    uploadImage: '',      // 上传物品的照片（压缩后 dataURL）
     toastTimer: null
   };
 
@@ -126,6 +155,8 @@
     exchanges: '我的兑换',
     consult: '人工咨询',
     qrposter: '社区推广码',
+    upload: '上传物品',
+    myuploads: '我上传的物品',
     applySuccess: '申请成功',
     handoverDone: '交接完成'
   };
@@ -336,25 +367,30 @@
   /* ---------- 页面：商品集市 ---------- */
   function renderMarket() {
     const pts = calcPoints(state);
+    const products = getAllProducts();
     return `
       <section class="page">
         <h2 class="section-title">社区可兑换物品</h2>
         <p class="tiny-note" style="margin:-6px 0 16px;">您当前可用积分：<strong>${pts.available} 积分</strong></p>
+        <button class="btn btn-primary" type="button" data-action="nav" data-page="upload" style="margin-bottom:18px;">
+          ${ICONS.plus}<span style="margin-left:10px;">上传物品到集市</span>
+        </button>
         <div class="product-grid">
-          ${state.products.map(p => {
+          ${products.map(p => {
             const lack = pts.available < p.points;
             const soldOut = p.stock <= 0;
             const st = soldOut ? '已兑完' : (lack ? '积分不足' : '可兑换');
             return `
-              <button class="product-card" type="button" data-action="detail" data-id="${p.id}" style="text-align:left;">
-                <div class="product-thumb">${ART[p.art]}</div>
+              <button class="product-card" type="button" data-action="detail" data-id="${esc(p.id)}" style="text-align:left;">
+                <div class="product-thumb">${productArt(p)}</div>
                 <div class="product-body">
-                  <div class="product-name">${p.name}</div>
+                  <div class="product-name">${esc(p.name)}</div>
                   <div class="product-points">${p.points} <small>积分</small></div>
                   <div class="product-meta">
                     ${statusTag(st)}
                     <span class="tiny-note">库存 ${p.stock}</span>
                   </div>
+                  ${p.uploader ? `<span class="tiny-note">由 ${esc(p.uploader)} 上传</span>` : ''}
                 </div>
               </button>`;
           }).join('')}
@@ -364,7 +400,7 @@
 
   /* ---------- 页面：商品详情 ---------- */
   function renderDetail() {
-    const p = state.products.find(x => x.id === ui.productId);
+    const p = findProduct(ui.productId);
     if (!p) return renderMarket();
     const pts = calcPoints(state);
     const lack = pts.available < p.points;
@@ -374,14 +410,15 @@
 
     return `
       <section class="page">
-        <div class="detail-hero">${ART[p.art]}</div>
-        <div class="detail-name">${p.name}</div>
+        <div class="detail-hero">${productArt(p)}</div>
+        <div class="detail-name">${esc(p.name)}</div>
         <div style="margin-top:12px;">${statusTag(st)} <span class="tiny-note" style="margin-left:8px;">库存 ${p.stock} 件</span></div>
         <div class="detail-points">${p.points} <small>积分</small></div>
 
         <div class="card">
           <div class="detail-rows">
-            <div class="detail-row"><span class="k">物品说明</span><span class="v">${p.note}</span></div>
+            <div class="detail-row"><span class="k">物品说明</span><span class="v">${esc(p.note)}</span></div>
+            ${p.uploader ? `<div class="detail-row"><span class="k">上传邻居</span><span class="v">${esc(p.uploader)}</span></div>` : ''}
             <div class="detail-row"><span class="k">交接地点</span><span class="v">${CONFIG.place}</span></div>
             <div class="detail-row"><span class="k">可用积分</span><span class="v">${pts.available} 积分</span></div>
           </div>
@@ -447,6 +484,9 @@
           <button class="link-row" type="button" data-action="nav" data-page="consult">
             <span>人工咨询</span><span class="arrow">›</span>
           </button>
+          <button class="link-row" type="button" data-action="nav" data-page="myuploads">
+            <span>我上传的物品</span><span class="arrow">›</span>
+          </button>
           <button class="link-row" type="button" data-action="nav" data-page="qrposter">
             <span>社区推广码</span><span class="arrow">›</span>
           </button>
@@ -482,9 +522,9 @@
           : list.map(e => `
               <div class="exchange-card">
                 <div class="exchange-head">
-                  <div class="exchange-thumb">${ART[e.art]}</div>
+                  <div class="exchange-thumb">${e.img ? `<img class="product-photo" src="${e.img}" alt="${esc(e.name)}" />` : (ART[e.art] || ART.bag)}</div>
                   <div class="exchange-title-box">
-                    <div class="exchange-name">${e.name}</div>
+                    <div class="exchange-name">${esc(e.name)}</div>
                     <div class="exchange-points">${e.points} 积分 · ${pointsTag(e.pointsStatus)}</div>
                     <div style="margin-top:8px;">${statusTag(e.status)}</div>
                   </div>
@@ -569,6 +609,61 @@
           <strong>使用说明</strong>
           <p>推广码图片在 <code>assets/qrcode-poster.png</code>（可打印张贴）与 <code>assets/qrcode.png</code>（纯二维码）。正式部署后请替换二维码指向的网址，重新运行 <code>tools/generate-qr.js</code> 生成。</p>
         </div>
+      </section>`;
+  }
+
+  /* ---------- 页面：上传物品到集市 ---------- */
+  function renderUpload() {
+    const preview = ui.uploadImage
+      ? `<img class="upload-preview-img" src="${ui.uploadImage}" alt="待上传物品照片" />`
+      : `<div class="upload-preview-empty">${ICONS.plus}<span>请选择物品照片</span></div>`;
+    return `
+      <section class="page">
+        <h2 class="section-title">上传物品到集市</h2>
+        <p class="tiny-note" style="margin:-6px 0 16px;">把闲置物品上传到集市，邻里可用积分兑换。上传后所有用户都能看到。</p>
+
+        <div class="card">
+          <label class="input-label">物品照片</label>
+          <div class="upload-preview" id="upload-preview">${preview}</div>
+          <input class="upload-file" id="upload-file" type="file" accept="image/*" />
+          <p class="tiny-note" style="margin:8px 0 18px;">点击上方选择照片，拍照或从相册选取均可</p>
+
+          <label class="input-label" for="up-name">物品名称</label>
+          <input class="login-input" id="up-name" type="text" maxlength="16" placeholder="例如：手工布包" />
+
+          <label class="input-label" for="up-points">所需积分</label>
+          <input class="login-input" id="up-points" type="tel" inputmode="numeric" maxlength="3" placeholder="请输入积分，例如 10" />
+
+          <label class="input-label" for="up-note">物品说明（选填）</label>
+          <input class="login-input" id="up-note" type="text" maxlength="40" placeholder="简单介绍物品，例如：九成新、干净" />
+
+          <button class="btn btn-primary" style="margin-top:8px;" type="button" data-action="submit-upload">上传到集市</button>
+          <button class="btn btn-outline" type="button" data-action="upload-mine">查看我上传的物品</button>
+        </div>
+        <p class="login-demo-note">演示版：物品保存在本机共享商品池，同一设备切换账号均可查看</p>
+      </section>`;
+  }
+
+  /* ---------- 页面：我上传的物品 ---------- */
+  function renderMyUploads() {
+    const uploads = readUploads().filter(u => u.uploaderPhone === ui.currentPhone).slice().reverse();
+    return `
+      <section class="page">
+        <h2 class="section-title">我上传的物品</h2>
+        ${uploads.length === 0
+          ? `<div class="empty-box"><div class="empty-title">您还没有上传物品</div><div class="empty-sub"><button class="btn btn-soft" style="margin-top:16px;min-height:54px;font-size:19px;" type="button" data-action="nav" data-page="upload">去上传物品</button></div></div>`
+          : uploads.map(u => `
+              <div class="exchange-card">
+                <div class="exchange-head">
+                  <div class="exchange-thumb">${productArt(u)}</div>
+                  <div class="exchange-title-box">
+                    <div class="exchange-name">${esc(u.name)}</div>
+                    <div class="exchange-points">${u.points} 积分 · 库存 ${u.stock} 件</div>
+                    <div class="tiny-note" style="margin-top:4px;">上传于 ${esc(u.createdAt)}</div>
+                  </div>
+                </div>
+              </div>`).join('')}
+        <button class="btn btn-outline" style="margin-top:16px;" type="button" data-action="nav" data-page="upload">继续上传物品</button>
       </section>`;
   }
 
@@ -729,6 +824,8 @@
       exchanges: renderExchanges,
       consult: renderConsult,
       qrposter: renderQrPoster,
+      upload: renderUpload,
+      myuploads: renderMyUploads,
       applySuccess: renderApplySuccess,
       handoverDone: renderHandoverDone
     };
@@ -737,7 +834,7 @@
 
   /* ---------- 确认弹窗 ---------- */
   function openConfirm(productId, keepSlot) {
-    const p = state.products.find(x => x.id === productId);
+    const p = findProduct(productId);
     if (!p) return;
     const pts = calcPoints(state);
     if (pts.available < p.points) {
@@ -750,7 +847,7 @@
     modalRoot.innerHTML = `
       <div class="modal-box" role="dialog" aria-modal="true" aria-label="确认兑换申请">
         <div class="modal-title">确认兑换申请</div>
-        <div class="modal-row"><span class="k">商品名称</span><span class="v">${p.name}</span></div>
+        <div class="modal-row"><span class="k">商品名称</span><span class="v">${esc(p.name)}</span></div>
         <div class="modal-row"><span class="k">所需积分</span><span class="v">${p.points} 积分</span></div>
         <div class="modal-row"><span class="k">交接地点</span><span class="v">${CONFIG.place}</span></div>
         <div style="padding-top:14px;">
@@ -772,9 +869,78 @@
     modalRoot.innerHTML = '';
   }
 
+  // 图片压缩为 600×600 正方形 JPEG（控制体积，避免超出 localStorage 配额）
+  function compressImage(file, cb) {
+    const reader = new FileReader();
+    reader.onload = function (e) {
+      const img = new Image();
+      img.onload = function () {
+        const size = 600;
+        const canvas = document.createElement('canvas');
+        canvas.width = size; canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#FFFDF8';
+        ctx.fillRect(0, 0, size, size);
+        const side = Math.min(img.width, img.height);
+        const sx = (img.width - side) / 2, sy = (img.height - side) / 2;
+        ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+        cb(canvas.toDataURL('image/jpeg', 0.82));
+      };
+      img.onerror = function () { cb(''); };
+      img.src = e.target.result;
+    };
+    reader.onerror = function () { cb(''); };
+    reader.readAsDataURL(file);
+  }
+
+  function handleUploadFile(input) {
+    const file = input && input.files && input.files[0];
+    if (!file) return;
+    compressImage(file, function (dataUrl) {
+      if (!dataUrl) { toast('读取照片失败，请重新选择', 'warn'); return; }
+      ui.uploadImage = dataUrl;
+      const box = $('upload-preview');
+      if (box) box.innerHTML = `<img class="upload-preview-img" src="${dataUrl}" alt="待上传物品照片" />`;
+    });
+  }
+
+  function submitUpload() {
+    const name = ($('up-name') && $('up-name').value || '').trim();
+    const points = parseInt(($('up-points') && $('up-points').value || ''), 10);
+    const note = ($('up-note') && $('up-note').value || '').trim() || '社区邻里上传物品';
+    if (!ui.uploadImage) { toast('请先选择物品照片', 'warn'); return; }
+    if (!name) { toast('请填写物品名称', 'warn'); return; }
+    if (!points || points < 1 || points > 999) { toast('请填写1到999之间的积分', 'warn'); return; }
+    const uploads = readUploads();
+    uploads.push({
+      id: 'u' + Date.now(),
+      name,
+      points,
+      note,
+      img: ui.uploadImage,
+      stock: 1,
+      uploader: state.user.name,
+      uploaderPhone: ui.currentPhone,
+      createdAt: nowText()
+    });
+    writeUploads(uploads);
+    ui.uploadImage = '';
+    toast('上传成功，物品已加入商品集市');
+    go('market');
+  }
+
+  // 库存增减：预置商品改当前账号 state，上传商品改共享池
+  function changeStock(productId, delta) {
+    const p = state.products.find(x => x.id === productId);
+    if (p) { p.stock += delta; return; }
+    const uploads = readUploads();
+    const up = uploads.find(x => x.id === productId);
+    if (up) { up.stock += delta; writeUploads(uploads); }
+  }
+
   /* ---------- 业务动作 ---------- */
   function submitExchange(productId) {
-    const p = state.products.find(x => x.id === productId);
+    const p = findProduct(productId);
     if (!p) return;
     const pts = calcPoints(state);
     if (pts.available < p.points || p.stock <= 0) {
@@ -789,6 +955,7 @@
       name: p.name,
       points: p.points,
       art: p.art,
+      img: p.img || '',
       appointment: ui.modalSlot,
       place: CONFIG.place,
       status: STATUS.PENDING,
@@ -807,7 +974,7 @@
       status: '已预扣',
       date: nowText()
     });
-    p.stock -= 1;
+    changeStock(p.id, -1);
     saveCurrentAccount();
     closeModal();
     toast('申请已提交，所需积分已预扣');
@@ -854,8 +1021,7 @@
       status: '已退回',
       date: nowText()
     });
-    const p = state.products.find(x => x.id === e.productId);
-    if (p) p.stock += 1;
+    changeStock(e.productId, 1);
     saveCurrentAccount();
     toast('申请已取消，预扣积分已退回');
     render();
@@ -897,6 +1063,12 @@
         break;
       case 'do-login':
         doLogin();
+        break;
+      case 'submit-upload':
+        submitUpload();
+        break;
+      case 'upload-mine':
+        go('myuploads');
         break;
       case 'logout':
         logout();
@@ -974,6 +1146,9 @@
   });
   topbarBackEl.addEventListener('click', back);
   topbarRightEl.addEventListener('click', () => { if (ui.page === 'home') go('market'); });
+  pagesEl.addEventListener('change', e => {
+    if (e.target && e.target.id === 'upload-file') handleUploadFile(e.target);
+  });
 
   // 启动时恢复已登录会话（刷新页面保持登录）
   const accounts = ensureDemoAccount(readAccounts());
