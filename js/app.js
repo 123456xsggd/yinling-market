@@ -38,6 +38,7 @@
 
   function writeAccounts(accounts) {
     try { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts)); } catch (e) {}
+    if (window.CloudStore && CloudStore.isReady()) CloudStore.save('accounts', accounts);
   }
 
   function readSession() {
@@ -58,6 +59,7 @@
 
   function writeUploads(list) {
     try { localStorage.setItem(UPLOADS_KEY, JSON.stringify(list)); } catch (e) {}
+    if (window.CloudStore && CloudStore.isReady()) CloudStore.save('uploads', list);
   }
 
   // 全部商品 = 社区预置商品 + 所有用户上传的商品
@@ -640,7 +642,7 @@
           <button class="btn btn-primary" style="margin-top:8px;" type="button" data-action="submit-upload">上传到集市</button>
           <button class="btn btn-outline" type="button" data-action="upload-mine">查看我上传的物品</button>
         </div>
-        <p class="login-demo-note">演示版：物品保存在本机共享商品池，同一设备切换账号均可查看</p>
+        <p class="login-demo-note">${window.CloudStore && CloudStore.isReady() ? '云端模式：物品同步到云端，所有人的手机都能看到并兑换' : '本地演示版：物品保存在本机共享商品池，同一设备切换账号均可查看'}</p>
       </section>`;
   }
 
@@ -1150,15 +1152,35 @@
     if (e.target && e.target.id === 'upload-file') handleUploadFile(e.target);
   });
 
-  // 启动时恢复已登录会话（刷新页面保持登录）
-  const accounts = ensureDemoAccount(readAccounts());
-  const sessionPhone = readSession();
-  const sessionAcc = accounts.find(a => a.phone === sessionPhone);
-  if (sessionAcc) {
-    ui.currentPhone = sessionAcc.phone;
-    ui.loggedIn = true;
-    loadAccountState(sessionAcc);
-    ui.page = 'home';
+  // 启动：先尝试云端同步（跨设备互通），再恢复会话并渲染
+  async function boot() {
+    let cloudOk = false;
+    if (window.CloudStore) cloudOk = await CloudStore.init();
+    if (cloudOk) {
+      // 云端为权威数据源，覆盖本地；再把含演示账号的账号库与上传池推回云端
+      const cAccounts = await CloudStore.load('accounts');
+      const cUploads = await CloudStore.load('uploads');
+      if (Array.isArray(cAccounts)) {
+        try { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(cAccounts)); } catch (e) {}
+      }
+      if (Array.isArray(cUploads)) {
+        try { localStorage.setItem(UPLOADS_KEY, JSON.stringify(cUploads)); } catch (e) {}
+      }
+      ensureDemoAccount(readAccounts());
+      CloudStore.save('accounts', readAccounts());
+      if (!Array.isArray(cUploads)) CloudStore.save('uploads', readUploads());
+    }
+
+    const accounts = ensureDemoAccount(readAccounts());
+    const sessionPhone = readSession();
+    const sessionAcc = accounts.find(a => a.phone === sessionPhone);
+    if (sessionAcc) {
+      ui.currentPhone = sessionAcc.phone;
+      ui.loggedIn = true;
+      loadAccountState(sessionAcc);
+      ui.page = 'home';
+    }
+    render();
   }
-  render();
+  boot();
 })();
