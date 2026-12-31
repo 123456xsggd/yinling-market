@@ -19,12 +19,12 @@ const ROOT = path.resolve(__dirname, '..');
 const ASSETS = path.join(ROOT, 'assets');
 const TARGET_URL = process.argv[2] || 'https://123456xsggd.github.io/yinling-market/';
 
-// 配色（紫 #b5a4cb / 黄 #fefbb4 / 米白 #feffea，取自「紫薯奶方」色卡）
+// 配色（黄 #fefbb4 为主 / 紫 #b5a4cb 为辅 / 米白 #feffea，取自「紫薯奶方」色卡）
 const DARK = '#362A47';      // 深紫模块（高对比，保证可扫）
 const LIGHT = '#FFFDF8';     // 米白底
-const YELLOW = '#B5A4CB';    // 紫（顶部品牌区）
+const YELLOW = '#FEFBB4';    // 黄（顶部品牌区，主色）
 const YELLOW_DEEP = '#8E7AAE';
-const YELLOW_SOFT = '#FEFBB4'; // 浅黄（提示框）
+const YELLOW_SOFT = '#B5A4CB'; // 紫（提示框，辅助色）
 const CREAM = '#FEFFEA';     // 米白背景
 const BROWN = '#362A47';     // 深紫文字
 const BROWN_MID = '#7A6B90'; // 中紫次要文字

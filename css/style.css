@@ -5,9 +5,9 @@
    ============================================================ */
 
 :root {
-  --warm-yellow: #B5A4CB;      /* 主色·紫（参考图圆1） */
-  --warm-yellow-deep: #8E7AAE; /* 深紫（描边/强调） */
-  --warm-yellow-soft: #FEFBB4; /* 浅黄（参考图圆3，图标底/提示块） */
+  --warm-yellow: #FEFBB4;      /* 主色·黄（参考图圆3，顶部栏/主按钮/品牌区） */
+  --warm-yellow-deep: #8E7AAE; /* 深紫（描边/强调，与黄底形成清晰对比） */
+  --warm-yellow-soft: #B5A4CB; /* 紫（参考图圆1，图标底/提示块/标签） */
   --cream: #FEFFEA;            /* 米白背景（参考图圆2） */
   --cream-card: #FFFDF8;       /* 卡片米白 */
   --brown: #4A3B5C;            /* 深紫棕主文字（高对比） */
@@ -427,7 +427,7 @@ h1, h2, h3, p { margin: 0; }
   display: inline-block;
   margin-top: 6px;
   background: var(--brown-deep);
-  color: var(--warm-yellow-soft);
+  color: #FEFBB4;
   font-size: 16px;
   font-weight: 700;
   padding: 3px 14px;
