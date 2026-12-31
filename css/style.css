@@ -94,6 +94,7 @@ h1, h2, h3, p { margin: 0; }
   font-size: 28px;
   font-weight: 700;
   letter-spacing: 2px;
+  padding-left: 2px; /* 补偿末字字距，使文字视觉居中 */
   flex: 1;
   text-align: center;
 }
@@ -109,7 +110,8 @@ h1, h2, h3, p { margin: 0; }
   padding: 6px 4px;
   min-width: 84px;
 }
-.topbar-back[hidden] { display: none; }
+/* 首页隐藏返回按钮时保留占位，与右侧购物袋对称，保证顶部标题真正居中 */
+.topbar-back[hidden] { display: inline-flex !important; visibility: hidden; }
 .topbar-back svg { flex: 0 0 auto; }
 
 .topbar-right {
@@ -797,6 +799,7 @@ h1, h2, h3, p { margin: 0; }
   font-size: 38px;
   font-weight: 700;
   letter-spacing: 4px;
+  padding-left: 4px; /* 补偿末字字距，使两字视觉居中 */
   color: var(--brown-deep);
 }
 .login-brand-sub { font-size: 18px; color: var(--brown-mid); margin-top: 4px; }
