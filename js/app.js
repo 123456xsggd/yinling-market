@@ -6,11 +6,97 @@
 (function () {
   'use strict';
 
+  /* ---------- 本地账号存储（localStorage，手机号注册/登录） ---------- */
+  const ACCOUNTS_KEY = 'yinling_market_accounts_v1';
+  const SESSION_KEY = 'yinling_market_session_v1';
+  const DEMO_PHONE = '13800138000';
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function hashPwd(str, salt) {
+    let h = 2166136261 >>> 0;
+    const s = salt + ':' + str;
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return h.toString(16);
+  }
+
+  function readAccounts() {
+    try {
+      const raw = localStorage.getItem(ACCOUNTS_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+
+  function writeAccounts(accounts) {
+    try { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts)); } catch (e) {}
+  }
+
+  function readSession() {
+    try { return localStorage.getItem(SESSION_KEY) || ''; } catch (e) { return ''; }
+  }
+
+  function writeSession(phone) {
+    try { if (phone) localStorage.setItem(SESSION_KEY, phone); else localStorage.removeItem(SESSION_KEY); } catch (e) {}
+  }
+
+  function ensureDemoAccount(accounts) {
+    if (!accounts.some(a => a.phone === DEMO_PHONE)) {
+      const salt = 'yl-demo';
+      accounts.push({
+        phone: DEMO_PHONE,
+        name: '陈奶奶',
+        role: '社区用户',
+        level: '银龄之星',
+        salt,
+        pwdHash: hashPwd('123456', salt),
+        isDemo: true,
+        data: createInitialState()
+      });
+      writeAccounts(accounts);
+    }
+    return accounts;
+  }
+
+  // 每个账号独立保存自己的积分与兑换数据
+  function loadAccountState(acc) {
+    const base = createInitialState();
+    if (acc && acc.data) {
+      try {
+        state = Object.assign(base, JSON.parse(JSON.stringify(acc.data)));
+      } catch (e) { state = base; }
+      state.user.name = acc.name || '社区用户';
+      state.user.role = acc.role || '社区用户';
+      state.user.level = acc.level || '社区用户';
+    } else {
+      state = base;
+    }
+  }
+
+  function saveCurrentAccount() {
+    if (!ui.currentPhone || !ui.loggedIn) return;
+    const accounts = readAccounts();
+    const acc = accounts.find(a => a.phone === ui.currentPhone);
+    if (acc) {
+      acc.data = JSON.parse(JSON.stringify(state));
+      acc.name = state.user.name;
+      writeAccounts(accounts);
+    }
+  }
+
   let state = createInitialState();
   const ui = {
     page: 'login',       // 启动先显示登录页
     loggedIn: false,
-    loginMode: 'onekey', // 'onekey' | 'phone'
+    loginMode: 'onekey', // 'onekey' | 'login' | 'register'
+    currentPhone: '',    // 当前登录账号手机号
     stack: [],           // 非 tab 页导航栈，用于返回
     productId: null,     // 当前详情页商品
     resultType: null,    // 'apply' | 'handover'
@@ -56,7 +142,11 @@
   /* ---------- 操作反馈 ---------- */
   function toast(msg, type) {
     toastRoot.hidden = false;
-    toastRoot.innerHTML = `<div class="toast ${type === 'warn' ? 'warn' : ''}">${msg}</div>`;
+    toastRoot.innerHTML = '';
+    const box = document.createElement('div');
+    box.className = 'toast' + (type === 'warn' ? ' warn' : '');
+    box.textContent = msg;
+    toastRoot.appendChild(box);
     clearTimeout(ui.toastTimer);
     ui.toastTimer = setTimeout(() => { toastRoot.hidden = true; }, 2800);
   }
@@ -132,23 +222,49 @@
 
   /* ---------- 页面：登录 ---------- */
   function renderLogin() {
-    const phoneForm = ui.loginMode === 'phone' ? `
-      <div class="login-form">
-        <label class="input-label" for="login-phone">手机号码</label>
-        <input class="login-input" id="login-phone" type="tel" inputmode="numeric" maxlength="11" placeholder="请输入11位手机号" />
+    const mode = ui.loginMode;
+    let form = '';
+    if (mode === 'register') {
+      form = `
+        <div class="login-form">
+          <label class="input-label" for="reg-name">怎么称呼您</label>
+          <input class="login-input" id="reg-name" type="text" maxlength="12" placeholder="例如：陈奶奶、王爷爷" />
 
-        <label class="input-label" for="login-code">验证码</label>
-        <input class="login-input" id="login-code" type="tel" inputmode="numeric" maxlength="6" placeholder="请输入6位验证码" />
-        <p class="login-code-tip">演示验证码：${CONFIG.demoVerifyCode}</p>
+          <label class="input-label" for="reg-phone">手机号码</label>
+          <input class="login-input" id="reg-phone" type="tel" inputmode="numeric" maxlength="11" placeholder="请输入11位手机号" />
 
-        <button class="btn btn-primary" type="button" data-action="do-phone-login">登录</button>
-        <button class="btn btn-outline" type="button" data-action="back-onekey">返回一键登录</button>
-      </div>` : `
-      <button class="btn btn-primary login-main-btn" type="button" data-action="onekey-login">
-        ${ICONS.onekey}<span style="margin-left:12px;">一键登录</span>
-      </button>
-      <div class="login-or"><span>或使用手机号登录</span></div>
-      <button class="btn btn-outline" type="button" data-action="show-phone-login">手机号验证码登录</button>`;
+          <label class="input-label" for="reg-pwd">设置密码</label>
+          <input class="login-input" id="reg-pwd" type="password" maxlength="20" placeholder="至少6位，请记牢" />
+
+          <label class="input-label" for="reg-pwd2">再输一次密码</label>
+          <input class="login-input" id="reg-pwd2" type="password" maxlength="20" placeholder="请再输入一次密码" />
+
+          <button class="btn btn-primary" type="button" data-action="do-register">注册并登录</button>
+          <button class="btn btn-outline" type="button" data-action="show-login">已有账号？去登录</button>
+          <button class="btn btn-outline" type="button" data-action="back-onekey">返回</button>
+        </div>`;
+    } else if (mode === 'login') {
+      form = `
+        <div class="login-form">
+          <label class="input-label" for="login-phone">手机号码</label>
+          <input class="login-input" id="login-phone" type="tel" inputmode="numeric" maxlength="11" placeholder="请输入11位手机号" />
+
+          <label class="input-label" for="login-pwd">密码</label>
+          <input class="login-input" id="login-pwd" type="password" maxlength="20" placeholder="请输入密码" />
+
+          <button class="btn btn-primary" type="button" data-action="do-login">登录</button>
+          <button class="btn btn-outline" type="button" data-action="show-register">没有账号？注册新账号</button>
+          <button class="btn btn-outline" type="button" data-action="back-onekey">返回</button>
+        </div>`;
+    } else {
+      form = `
+        <button class="btn btn-primary login-main-btn" type="button" data-action="show-login">
+          ${ICONS.onekey}<span style="margin-left:12px;">手机号登录</span>
+        </button>
+        <button class="btn btn-soft" type="button" data-action="show-register">注册新账号</button>
+        <div class="login-or"><span>或快速体验</span></div>
+        <button class="btn btn-outline" type="button" data-action="onekey-login">一键登录（演示账号：陈奶奶）</button>`;
+    }
 
     return `
       <section class="page login-page">
@@ -164,15 +280,8 @@
         </div>
 
         <div class="card login-card">
-          <div class="login-welcome">欢迎使用银龄集市</div>
-          <div class="login-user">
-            <div class="avatar-mini">${ICONS.avatar}</div>
-            <div>
-              <div class="hi-title">${state.user.name}</div>
-              <div class="hi-sub">${state.user.role} · ${state.user.level}</div>
-            </div>
-          </div>
-          ${phoneForm}
+          <div class="login-welcome">${mode === 'register' ? '注册新账号' : (mode === 'login' ? '账号登录' : '欢迎使用银龄集市')}</div>
+          ${form}
         </div>
 
         <div class="login-safety">
@@ -180,7 +289,7 @@
           <p>登录仅用于查看积分与兑换物品。社区工作人员不会向您索要银行卡号、密码或短信验证码，请勿轻信陌生来电。</p>
           <a class="login-phone-link" href="tel:${CONFIG.servicePhone}">需要帮助？拨打服务电话 ${CONFIG.servicePhone}</a>
         </div>
-        <p class="login-demo-note">演示版本 · 一键登录即进入陈奶奶账号</p>
+        <p class="login-demo-note">账号信息保存在本机浏览器 · 注册后即可使用手机号登录</p>
       </section>`;
   }
 
@@ -197,7 +306,7 @@
         <div class="home-greeting">
           <div class="avatar-mini">${ICONS.avatar}</div>
           <div>
-            <div class="hi-title">${state.user.name}，您好</div>
+            <div class="hi-title">${esc(state.user.name)}，您好</div>
             <div class="hi-sub">欢迎来到银龄集市</div>
           </div>
         </div>
@@ -297,8 +406,9 @@
           <div class="points-user">
             <div class="avatar-lg">${ICONS.avatar}</div>
             <div>
-              <div class="user-name">${state.user.name}</div>
-              <div class="user-level">${state.user.level}</div>
+              <div class="user-name">${esc(state.user.name)}</div>
+              <div class="user-level">${esc(state.user.level)}</div>
+              <div class="user-phone">${esc(ui.currentPhone)}</div>
             </div>
           </div>
           <div class="points-balance">
@@ -500,36 +610,106 @@
       </section>`;
   }
 
-  /* ---------- 登录 / 退出 ---------- */
-  function loginSuccess() {
+  /* ---------- 登录 / 注册 / 退出 ---------- */
+  function loginSuccess(msg) {
     ui.loggedIn = true;
     ui.loginMode = 'onekey';
     ui.stack = [];
     ui.page = 'home';
-    toast(`登录成功，欢迎回来，${state.user.name}`);
+    toast(msg || `登录成功，欢迎回来，${state.user.name}`);
     render();
     pagesEl.scrollTop = 0;
   }
 
-  function doPhoneLogin() {
+  function enterAccount(acc, msg) {
+    ui.currentPhone = acc.phone;
+    loadAccountState(acc);
+    writeSession(acc.phone);
+    loginSuccess(msg);
+  }
+
+  // 一键登录：进入演示账号陈奶奶
+  function onekeyLogin() {
+    const accounts = ensureDemoAccount(readAccounts());
+    const demo = accounts.find(a => a.phone === DEMO_PHONE);
+    enterAccount(demo, `登录成功，欢迎回来，${demo.name}`);
+  }
+
+  // 手机号 + 密码登录
+  function doLogin() {
     const phone = ($('login-phone') && $('login-phone').value || '').trim();
-    const code = ($('login-code') && $('login-code').value || '').trim();
+    const pwd = ($('login-pwd') && $('login-pwd').value || '');
     if (!/^1\d{10}$/.test(phone)) {
       toast('请输入正确的11位手机号', 'warn');
       return;
     }
-    if (code !== CONFIG.demoVerifyCode) {
-      toast(`验证码不正确，演示验证码为 ${CONFIG.demoVerifyCode}`, 'warn');
+    if (!pwd) {
+      toast('请输入密码', 'warn');
       return;
     }
-    loginSuccess();
+    const accounts = ensureDemoAccount(readAccounts());
+    const acc = accounts.find(a => a.phone === phone);
+    if (!acc) {
+      toast('该手机号还没有注册，请先注册', 'warn');
+      return;
+    }
+    if (hashPwd(pwd, acc.salt) !== acc.pwdHash) {
+      toast('密码不正确，请重新输入', 'warn');
+      return;
+    }
+    enterAccount(acc, `登录成功，欢迎回来，${acc.name}`);
+  }
+
+  // 手机号注册新账号
+  function doRegister() {
+    const name = ($('reg-name') && $('reg-name').value || '').trim() || '社区用户';
+    const phone = ($('reg-phone') && $('reg-phone').value || '').trim();
+    const pwd = ($('reg-pwd') && $('reg-pwd').value || '');
+    const pwd2 = ($('reg-pwd2') && $('reg-pwd2').value || '');
+    if (!/^1\d{10}$/.test(phone)) {
+      toast('请输入正确的11位手机号', 'warn');
+      return;
+    }
+    if (pwd.length < 6) {
+      toast('密码至少6位，请重新设置', 'warn');
+      return;
+    }
+    if (pwd !== pwd2) {
+      toast('两次输入的密码不一致', 'warn');
+      return;
+    }
+    const accounts = ensureDemoAccount(readAccounts());
+    if (accounts.some(a => a.phone === phone)) {
+      toast('该手机号已注册，请直接登录', 'warn');
+      return;
+    }
+    const salt = Math.random().toString(36).slice(2, 10);
+    const fresh = createInitialState();
+    fresh.user.name = name;
+    fresh.user.role = '社区用户';
+    fresh.user.level = '新会员';
+    const acc = {
+      phone,
+      name,
+      role: '社区用户',
+      level: '新会员',
+      salt,
+      pwdHash: hashPwd(pwd, salt),
+      data: fresh
+    };
+    accounts.push(acc);
+    writeAccounts(accounts);
+    enterAccount(acc, `注册成功，欢迎您，${name}`);
   }
 
   function logout() {
+    saveCurrentAccount();
     ui.loggedIn = false;
+    ui.currentPhone = '';
     ui.loginMode = 'onekey';
     ui.stack = [];
     ui.page = 'login';
+    writeSession('');
     toast('已退出登录');
     render();
     pagesEl.scrollTop = 0;
@@ -626,6 +806,7 @@
       date: nowText()
     });
     p.stock -= 1;
+    saveCurrentAccount();
     closeModal();
     toast('申请已提交，所需积分已预扣');
     go('applySuccess', { resultExchange: exchange });
@@ -650,6 +831,7 @@
       operator: CONFIG.staffName
     };
     state.handovers.push(handover);
+    saveCurrentAccount();
     toast('交接完成，积分已正式扣除');
     go('handoverDone', { resultExchange: handover });
   }
@@ -672,6 +854,7 @@
     });
     const p = state.products.find(x => x.id === e.productId);
     if (p) p.stock += 1;
+    saveCurrentAccount();
     toast('申请已取消，预扣积分已退回');
     render();
   }
@@ -684,6 +867,7 @@
       return;
     }
     state.messages.push({ id: 'm' + Date.now(), text, date: nowText() });
+    saveCurrentAccount();
     input.value = '';
     toast('留言已提交，工作人员会尽快回复');
   }
@@ -692,18 +876,25 @@
   function handleAction(action, data) {
     switch (action) {
       case 'onekey-login':
-        loginSuccess();
+        onekeyLogin();
         break;
-      case 'show-phone-login':
-        ui.loginMode = 'phone';
+      case 'show-register':
+        ui.loginMode = 'register';
+        render();
+        break;
+      case 'show-login':
+        ui.loginMode = 'login';
         render();
         break;
       case 'back-onekey':
         ui.loginMode = 'onekey';
         render();
         break;
-      case 'do-phone-login':
-        doPhoneLogin();
+      case 'do-register':
+        doRegister();
+        break;
+      case 'do-login':
+        doLogin();
         break;
       case 'logout':
         logout();
@@ -751,6 +942,11 @@
         break;
       case 'reset':
         state = createInitialState();
+        if (ui.currentPhone) {
+          const acc = readAccounts().find(a => a.phone === ui.currentPhone);
+          if (acc) state.user.name = acc.name;
+        }
+        saveCurrentAccount();
         ui.filter = '全部';
         toast('演示数据已重置');
         render();
@@ -777,5 +973,15 @@
   topbarBackEl.addEventListener('click', back);
   topbarRightEl.addEventListener('click', () => { if (ui.page === 'home') go('market'); });
 
+  // 启动时恢复已登录会话（刷新页面保持登录）
+  const accounts = ensureDemoAccount(readAccounts());
+  const sessionPhone = readSession();
+  const sessionAcc = accounts.find(a => a.phone === sessionPhone);
+  if (sessionAcc) {
+    ui.currentPhone = sessionAcc.phone;
+    ui.loggedIn = true;
+    loadAccountState(sessionAcc);
+    ui.page = 'home';
+  }
   render();
 })();
