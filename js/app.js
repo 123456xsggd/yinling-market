@@ -1,5 +1,5 @@
 /* ============================================================
-   银龄集市 · 交互逻辑
+   售护 · 交互逻辑
    核心流程：查看商品 → 申请兑换 → 查看预约 → 确认交接 → 查看积分记录
    ============================================================ */
 
@@ -147,8 +147,8 @@
   const TAB_KEYS = TABS.map(t => t.key);
 
   const PAGE_TITLES = {
-    login: '银龄集市',
-    home: '银龄集市',
+    login: '售护',
+    home: '售护',
     market: '商品集市',
     detail: '商品详情',
     points: '积分中心',
@@ -216,7 +216,7 @@
     tabbarEl.hidden = isLogin;
     if (isLogin) return;
 
-    topbarTitleEl.textContent = PAGE_TITLES[ui.page] || '银龄集市';
+    topbarTitleEl.textContent = PAGE_TITLES[ui.page] || '售护';
     topbarBackEl.hidden = TAB_KEYS.includes(ui.page);
     // 首页显示购物袋图标，其他页留空
     topbarRightEl.innerHTML = ui.page === 'home'
@@ -308,12 +308,12 @@
               <path d="M9 8V6a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
             </svg>
           </div>
-          <h1 class="login-brand-title">银龄集市</h1>
+          <h1 class="login-brand-title">售护</h1>
           <p class="login-brand-sub">社区积分兑换 · 温暖邻里</p>
         </div>
 
         <div class="card login-card">
-          <div class="login-welcome">${mode === 'register' ? '注册新账号' : (mode === 'login' ? '账号登录' : '欢迎使用银龄集市')}</div>
+          <div class="login-welcome">${mode === 'register' ? '注册新账号' : (mode === 'login' ? '账号登录' : '欢迎使用售护')}</div>
           ${form}
         </div>
 
@@ -340,7 +340,7 @@
           <div class="avatar-mini">${ICONS.avatar}</div>
           <div>
             <div class="hi-title">${esc(state.user.name)}，您好</div>
-            <div class="hi-sub">欢迎来到银龄集市</div>
+            <div class="hi-sub">欢迎来到售护</div>
           </div>
         </div>
 
@@ -358,7 +358,7 @@
           <div class="notice-title">温馨提示</div>
           <ul class="notice-list">
             <li>积分仅用于兑换社区物品，不兑换现金。</li>
-            <li>人工咨询仅提供“银龄集市”使用帮助，不处理网购售后。</li>
+            <li>人工咨询仅提供“售护”使用帮助，不处理网购售后。</li>
           </ul>
         </div>
       </section>`;
@@ -591,7 +591,7 @@
           <div style="margin-top:14px;">
             <button class="btn btn-primary" type="button" data-action="send-message">提交留言</button>
           </div>
-          <p class="tiny-note" style="margin-top:12px;">留言仅用于“银龄集市”使用咨询，工作人员会在值班时间回复。</p>
+          <p class="tiny-note" style="margin-top:12px;">留言仅用于“售护”使用咨询，工作人员会在值班时间回复。</p>
         </div>
       </section>`;
   }
@@ -601,9 +601,9 @@
     return `
       <section class="page">
         <h2 class="section-title">社区推广码</h2>
-        <p class="tiny-note" style="margin:-6px 0 16px;">把二维码张贴在社区公告栏，或发给家人扫码打开「银龄集市」。</p>
+        <p class="tiny-note" style="margin:-6px 0 16px;">把二维码张贴在社区公告栏，或发给家人扫码打开「售护」。</p>
         <div class="qr-poster-wrap">
-          <img class="qr-poster-img" src="assets/qrcode-poster.png" alt="银龄集市社区推广二维码海报" />
+          <img class="qr-poster-img" src="assets/qrcode-poster.png" alt="售护社区推广二维码海报" />
         </div>
         <div class="qr-poster-tip">
           <strong>使用说明</strong>

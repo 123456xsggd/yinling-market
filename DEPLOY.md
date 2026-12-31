@@ -1,6 +1,6 @@
-# 银龄集市 · 部署到 GitHub Pages
+# 售护 · 部署到 GitHub Pages
 
-> **已部署上线（2026-12-29）**：仓库 `https://github.com/123456xsggd/yinling-market` 已创建并推送 `main` 分支，Pages 构建状态 `built`，线上地址 `https://123456xsggd.github.io/yinling-market/` 已验证可访问（HTTP 200）。二维码指向该地址，扫码即可打开「银龄集市」。
+> **已部署上线（2026-12-29）**：仓库 `https://github.com/123456xsggd/yinling-market` 已创建并推送 `main` 分支，Pages 构建状态 `built`，线上地址 `https://123456xsggd.github.io/yinling-market/` 已验证可访问（HTTP 200）。二维码指向该地址，扫码即可打开「售护」。
 
 本项目为纯静态文件，无需构建，可直接部署。二维码已指向 `https://123456xsggd.github.io/yinling-market/`。
 
@@ -29,7 +29,7 @@ cd 路径/到/yinling-market
 # 初始化并提交
 git init
 git add .
-git commit -m "银龄集市：适老化社区积分兑换小程序"
+git commit -m "售护：适老化社区积分兑换小程序"
 
 # 关联远程仓库（先在 GitHub 网页新建名为 yinling-market 的空仓库，不要勾选 README）
 git remote add origin https://github.com/123456xsggd/yinling-market.git
@@ -47,7 +47,7 @@ git push -u origin main
    - Branch 选 **main**，目录选 **/ (root)**
 3. 点 **Save**，等待 1–2 分钟。
 
-部署完成后访问 `https://123456xsggd.github.io/yinling-market/` 应能看到「银龄集市」登录页。
+部署完成后访问 `https://123456xsggd.github.io/yinling-market/` 应能看到「售护」登录页。
 
 ## 四、若仓库名不是 yinling-market
 
@@ -61,7 +61,7 @@ node tools/generate-qr.js https://123456xsggd.github.io/<你的仓库名>/
 
 ## 五、为什么之前显示网络错误
 
-二维码本身能正常识别，但它编码的 `https://yinling.example.com/market` 是示例占位域名，没有对应服务器，手机打开就会报「网络错误」。换成上面真实的 Pages 地址并部署后，扫码即可正常打开「银龄集市」。
+二维码本身能正常识别，但它编码的 `https://yinling.example.com/market` 是示例占位域名，没有对应服务器，手机打开就会报「网络错误」。换成上面真实的 Pages 地址并部署后，扫码即可正常打开「售护」。
 
 ## 六、后续更新
 

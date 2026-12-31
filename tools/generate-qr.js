@@ -1,5 +1,5 @@
 /* ============================================================
-   银龄集市 · 二维码生成脚本
+   售护 · 二维码生成脚本
    用法：node tools/generate-qr.js [目标网址]
    默认生成演示占位网址，部署后传入真实网址重新运行即可。
    产出：
@@ -74,7 +74,7 @@ async function main() {
 
   // 3) 社区张贴海报 SVG（适老化：大字号、宽留白、高对比）
   // 整数 cell 保证坐标全为整数，配合 path + crispEdges 消除缝隙
-  const W = 620, H = 940;
+  const W = 620, H = 990;
   const qrCell = 8;
   const qrSize = (n + quiet * 2) * qrCell;
   const qrX = (W - qrSize) / 2;
@@ -96,7 +96,7 @@ async function main() {
       <path d="M0 0h${W}v230H0z" fill="${YELLOW}"/>
       <path d="M0 226h${W}v4H0z" fill="${YELLOW_DEEP}"/>
       ${bag}
-      <text x="${W/2}" y="158" text-anchor="middle" font-family='${FONT_TITLE}' font-size="56" font-weight="700" letter-spacing="6" fill="${BROWN}">银龄集市</text>
+      <text x="${W/2}" y="158" text-anchor="middle" font-family='${FONT_TITLE}' font-size="56" font-weight="700" letter-spacing="6" fill="${BROWN}">售护</text>
       <text x="${W/2}" y="202" text-anchor="middle" font-family='${FONT}' font-size="24" fill="${BROWN}" opacity="0.9">社区积分兑换 · 温暖邻里</text>
 
       <!-- 二维码白卡片 -->
@@ -105,7 +105,7 @@ async function main() {
       ${drawModules(qr, qrX + quiet * qrCell, qrY + quiet * qrCell, qrCell)}
 
       <!-- 扫码引导 -->
-      <text x="${W/2}" y="${qrY + qrSize + 84}" text-anchor="middle" font-family='${FONT}' font-size="38" font-weight="700" fill="${BROWN}">扫码打开银龄集市</text>
+      <text x="${W/2}" y="${qrY + qrSize + 84}" text-anchor="middle" font-family='${FONT}' font-size="38" font-weight="700" fill="${BROWN}">扫码打开售护</text>
       <text x="${W/2}" y="${qrY + qrSize + 128}" text-anchor="middle" font-family='${FONT}' font-size="22" fill="${BROWN_MID}">微信扫一扫，或长按识别二维码</text>
 
       <!-- 温馨提示 -->
