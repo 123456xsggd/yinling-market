@@ -19,15 +19,15 @@ const ROOT = path.resolve(__dirname, '..');
 const ASSETS = path.join(ROOT, 'assets');
 const TARGET_URL = process.argv[2] || 'https://123456xsggd.github.io/yinling-market/';
 
-// 配色（与项目一致）
-const DARK = '#3B2818';      // 深棕模块
+// 配色（紫 #b5a4cb / 黄 #fefbb4 / 米白 #feffea，取自「紫薯奶方」色卡）
+const DARK = '#362A47';      // 深紫模块（高对比，保证可扫）
 const LIGHT = '#FFFDF8';     // 米白底
-const YELLOW = '#E8A838';    // 暖黄
-const YELLOW_DEEP = '#D48E22';
-const YELLOW_SOFT = '#FCEAC6';
-const CREAM = '#FAF6EE';
-const BROWN = '#4A3420';
-const BROWN_MID = '#7A5C3E';
+const YELLOW = '#B5A4CB';    // 紫（顶部品牌区）
+const YELLOW_DEEP = '#8E7AAE';
+const YELLOW_SOFT = '#FEFBB4'; // 浅黄（提示框）
+const CREAM = '#FEFFEA';     // 米白背景
+const BROWN = '#362A47';     // 深紫文字
+const BROWN_MID = '#7A6B90'; // 中紫次要文字
 
 const FONT = '"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif';
 const FONT_TITLE = '"Songti SC","STSong","SimSun",serif';
@@ -81,7 +81,7 @@ async function main() {
   const qrY = 258;
 
   // 购物袋图标（复用首页视觉）
-  const bag = `<g transform="translate(${W/2 - 34}, 62)" stroke="${BROWN}" stroke-width="3.2" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  const bag = `<g transform="translate(${W/2 - 34}, 26)" stroke="${BROWN}" stroke-width="3.2" fill="none" stroke-linejoin="round" stroke-linecap="round">
     <path d="M8 22h52l-5 44H13L8 22z"/>
     <path d="M22 22V16a12 12 0 0 1 24 0v6"/>
   </g>`;
@@ -92,7 +92,7 @@ async function main() {
     </defs>
     <g clip-path="url(#card)">
       <rect width="${W}" height="${H}" fill="${CREAM}"/>
-      <!-- 顶部暖黄品牌区 -->
+      <!-- 顶部紫色品牌区 -->
       <path d="M0 0h${W}v230H0z" fill="${YELLOW}"/>
       <path d="M0 226h${W}v4H0z" fill="${YELLOW_DEEP}"/>
       ${bag}

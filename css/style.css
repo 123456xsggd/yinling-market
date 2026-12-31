@@ -1,30 +1,30 @@
 /* ============================================================
    银龄集市 · 适老化样式
-   配色：暖黄 / 米白 / 深棕
+   配色：紫 #b5a4cb / 黄 #fefbb4 / 米白 #feffea / 浅紫 #dcd3e8（取自「紫薯奶方」色卡）
    原则：大字号、宽按钮、高对比、无复杂动画、少弹窗
    ============================================================ */
 
 :root {
-  --warm-yellow: #E8A838;      /* 主色·暖黄 */
-  --warm-yellow-deep: #D48E22; /* 深暖黄 */
-  --warm-yellow-soft: #FCEAC6; /* 浅暖黄 */
-  --cream: #FAF6EE;            /* 米白背景 */
+  --warm-yellow: #B5A4CB;      /* 主色·紫（参考图圆1） */
+  --warm-yellow-deep: #8E7AAE; /* 深紫（描边/强调） */
+  --warm-yellow-soft: #FEFBB4; /* 浅黄（参考图圆3，图标底/提示块） */
+  --cream: #FEFFEA;            /* 米白背景（参考图圆2） */
   --cream-card: #FFFDF8;       /* 卡片米白 */
-  --brown: #4A3420;            /* 深棕主文字 */
-  --brown-deep: #3B2818;       /* 更深棕 */
-  --brown-mid: #7A5C3E;        /* 中棕次要文字 */
-  --brown-light: #E4D6C2;      /* 浅棕描边 */
+  --brown: #4A3B5C;            /* 深紫棕主文字（高对比） */
+  --brown-deep: #362A47;       /* 更深紫文字 */
+  --brown-mid: #7A6B90;        /* 中紫次要文字 */
+  --brown-light: #DCD3E8;      /* 浅紫描边（参考图圆4） */
   --white: #FFFFFF;
 
-  /* 状态色 */
-  --st-wait: #B45309;          /* 待交接 / 已预扣 */
-  --st-wait-bg: #FDE8C8;
-  --st-done: #2E7D32;          /* 交接完成 / 已扣除 */
-  --st-done-bg: #DFF0DF;
-  --st-cancel: #6B5847;        /* 已取消 */
-  --st-cancel-bg: #EDE6DC;
-  --st-refund: #1E6091;        /* 积分退回 */
-  --st-refund-bg: #DCEBF6;
+  /* 状态色（语义色，与紫黄体系调和，便于老人辨识） */
+  --st-wait: #7B5EA7;          /* 待交接 / 已预扣 · 紫 */
+  --st-wait-bg: #EBE2F4;
+  --st-done: #2E7D32;          /* 交接完成 / 已扣除 · 绿 */
+  --st-done-bg: #E3F2E3;
+  --st-cancel: #6B5F7A;        /* 已取消 · 灰紫 */
+  --st-cancel-bg: #ECE7F0;
+  --st-refund: #2E6B9E;        /* 积分退回 · 蓝 */
+  --st-refund-bg: #E0EEF8;
 
   --radius: 18px;
   --radius-lg: 22px;
@@ -38,7 +38,7 @@ html, body {
   margin: 0;
   padding: 0;
   height: 100%;
-  background: #EDE2CF;
+  background: #E4DCEC;
   font-family: var(--font-body);
   color: var(--brown);
   font-size: 18px;
@@ -67,7 +67,7 @@ h1, h2, h3, p { margin: 0; }
   flex-direction: column;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 18px 50px rgba(74, 52, 32, .22);
+  box-shadow: 0 18px 50px rgba(74, 59, 92, .22);
 }
 
 @media (min-width: 480px) {
@@ -199,9 +199,9 @@ h1, h2, h3, p { margin: 0; }
   border: 2px solid var(--warm-yellow-deep);
 }
 .btn-disabled {
-  background: #E3D9C9;
-  color: #8A7A66;
-  border: 2px solid #CFC2AE;
+  background: #E3DCE8;
+  color: #9386A3;
+  border: 2px solid #D0C6DC;
   cursor: not-allowed;
 }
 .btn-disabled:active { transform: none; }
@@ -651,7 +651,7 @@ h1, h2, h3, p { margin: 0; }
 .modal-root {
   position: absolute;
   inset: 0;
-  background: rgba(59, 40, 24, .55);
+  background: rgba(54, 42, 71, .55);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -665,7 +665,7 @@ h1, h2, h3, p { margin: 0; }
   border: 3px solid var(--warm-yellow-deep);
   border-radius: var(--radius-lg);
   padding: 24px 22px;
-  box-shadow: 0 12px 40px rgba(59,40,24,.3);
+  box-shadow: 0 12px 40px rgba(54,42,71,.3);
 }
 .modal-title {
   font-family: var(--font-title);
@@ -716,7 +716,7 @@ h1, h2, h3, p { margin: 0; }
   font-size: 19px;
   font-weight: 700;
   text-align: center;
-  box-shadow: 0 8px 24px rgba(59,40,24,.28);
+  box-shadow: 0 8px 24px rgba(54,42,71,.28);
 }
 .toast.warn { background: var(--st-wait); border-color: var(--brown-deep); }
 
